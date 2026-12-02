@@ -1,0 +1,32 @@
+============================================================
+                 Aurora Infotech Pvt. Ltd.
+      Employee Payroll System (1BCS302 Micro Project)
+                   MONTHLY SALARY PAYSLIP
+============================================================
+Employee ID      : 104
+Employee Name    : Sneha Reddy
+Department       : ECE (Electronics and Communication Engineering)
+Designation      : Intern / Trainee
+Employee Category: Intern
+Joining Date     : 2026-02-01
+Generated On     : 2026-12-02
+------------------------------------------------------------
+EARNINGS                                        AMOUNT (INR)
+------------------------------------------------------------
+Basic Salary / Stipend                              18000.00
+House Rent Allowance (HRA - 20%)                        0.00
+Dearness Allowance (DA - 10%)                           0.00
+------------------------------------------------------------
+GROSS SALARY                                        18000.00
+------------------------------------------------------------
+DEDUCTIONS                                      AMOUNT (INR)
+------------------------------------------------------------
+Provident Fund (PF - 12%)                               0.00
+Professional Tax (Flat Slab)                          200.00
+Income Tax (Monthly Slab)                               0.00
+------------------------------------------------------------
+TOTAL DEDUCTIONS                                      200.00
+============================================================
+NET PAYABLE SALARY (INR)                            17800.00
+============================================================
+Note: Academic demonstration calculation using simplified rates.

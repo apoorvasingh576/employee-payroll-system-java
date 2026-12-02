@@ -1,0 +1,32 @@
+============================================================
+                 Aurora Infotech Pvt. Ltd.
+      Employee Payroll System (1BCS302 Micro Project)
+                   MONTHLY SALARY PAYSLIP
+============================================================
+Employee ID      : 103
+Employee Name    : Kiran Kumar
+Department       : ISE (Information Science and Engineering)
+Designation      : Lab Instructor
+Employee Category: Part-Time Employee
+Joining Date     : 2025-01-20
+Generated On     : 2026-12-02
+------------------------------------------------------------
+EARNINGS                                        AMOUNT (INR)
+------------------------------------------------------------
+Basic Salary / Stipend                              24000.00
+House Rent Allowance (HRA - 20%)                        0.00
+Dearness Allowance (DA - 10%)                           0.00
+------------------------------------------------------------
+GROSS SALARY                                        24000.00
+------------------------------------------------------------
+DEDUCTIONS                                      AMOUNT (INR)
+------------------------------------------------------------
+Provident Fund (PF - 12%)                               0.00
+Professional Tax (Flat Slab)                          200.00
+Income Tax (Monthly Slab)                               0.00
+------------------------------------------------------------
+TOTAL DEDUCTIONS                                      200.00
+============================================================
+NET PAYABLE SALARY (INR)                            23800.00
+============================================================
+Note: Academic demonstration calculation using simplified rates.

@@ -1,0 +1,34 @@
+============================================================
+                 Aurora Infotech Pvt. Ltd.
+      Employee Payroll System (1BCS302 Micro Project)
+                   MONTHLY SALARY PAYSLIP
+============================================================
+Employee ID      : 102
+Employee Name    : Diya Nair
+Department       : CSE (Computer Science and Engineering)
+Designation      : Engineering Manager
+Employee Category: Manager
+Joining Date     : 2022-03-10
+Generated On     : 2026-12-02
+------------------------------------------------------------
+EARNINGS                                        AMOUNT (INR)
+------------------------------------------------------------
+Basic Salary / Stipend                              60000.00
+House Rent Allowance (HRA - 20%)                    12000.00
+Dearness Allowance (DA - 10%)                        6000.00
+Management Allowance                                10000.00
+Performance Bonus                                    5000.00
+------------------------------------------------------------
+GROSS SALARY                                        93000.00
+------------------------------------------------------------
+DEDUCTIONS                                      AMOUNT (INR)
+------------------------------------------------------------
+Provident Fund (PF - 12%)                            7200.00
+Professional Tax (Flat Slab)                          200.00
+Income Tax (Monthly Slab)                            6033.33
+------------------------------------------------------------
+TOTAL DEDUCTIONS                                    13433.33
+============================================================
+NET PAYABLE SALARY (INR)                            79566.67
+============================================================
+Note: Academic demonstration calculation using simplified rates.

@@ -1,0 +1,32 @@
+============================================================
+                 Aurora Infotech Pvt. Ltd.
+      Employee Payroll System (1BCS302 Micro Project)
+                   MONTHLY SALARY PAYSLIP
+============================================================
+Employee ID      : 101
+Employee Name    : Aarav Sharma
+Department       : CSE (Computer Science and Engineering)
+Designation      : Software Engineer
+Employee Category: Full-Time Employee
+Joining Date     : 2024-06-15
+Generated On     : 2026-12-02
+------------------------------------------------------------
+EARNINGS                                        AMOUNT (INR)
+------------------------------------------------------------
+Basic Salary / Stipend                              40000.00
+House Rent Allowance (HRA - 20%)                     8000.00
+Dearness Allowance (DA - 10%)                        4000.00
+------------------------------------------------------------
+GROSS SALARY                                        52000.00
+------------------------------------------------------------
+DEDUCTIONS                                      AMOUNT (INR)
+------------------------------------------------------------
+Provident Fund (PF - 12%)                            4800.00
+Professional Tax (Flat Slab)                          200.00
+Income Tax (Monthly Slab)                            1450.00
+------------------------------------------------------------
+TOTAL DEDUCTIONS                                     6450.00
+============================================================
+NET PAYABLE SALARY (INR)                            45550.00
+============================================================
+Note: Academic demonstration calculation using simplified rates.

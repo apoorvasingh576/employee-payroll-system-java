@@ -1,0 +1,32 @@
+============================================================
+                 Aurora Infotech Pvt. Ltd.
+      Employee Payroll System (1BCS302 Micro Project)
+                   MONTHLY SALARY PAYSLIP
+============================================================
+Employee ID      : 105
+Employee Name    : Vikram Rao
+Department       : MECH (Mechanical Engineering)
+Designation      : Senior Engineer
+Employee Category: Full-Time Employee
+Joining Date     : 2023-08-05
+Generated On     : 2026-12-02
+------------------------------------------------------------
+EARNINGS                                        AMOUNT (INR)
+------------------------------------------------------------
+Basic Salary / Stipend                              50000.00
+House Rent Allowance (HRA - 20%)                    10000.00
+Dearness Allowance (DA - 10%)                        5000.00
+------------------------------------------------------------
+GROSS SALARY                                        65000.00
+------------------------------------------------------------
+DEDUCTIONS                                      AMOUNT (INR)
+------------------------------------------------------------
+Provident Fund (PF - 12%)                            6000.00
+Professional Tax (Flat Slab)                          200.00
+Income Tax (Monthly Slab)                            2750.00
+------------------------------------------------------------
+TOTAL DEDUCTIONS                                     8950.00
+============================================================
+NET PAYABLE SALARY (INR)                            56050.00
+============================================================
+Note: Academic demonstration calculation using simplified rates.

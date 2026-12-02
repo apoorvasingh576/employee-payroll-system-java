@@ -1,0 +1,15 @@
+# Compiled classes and build output
+out/
+target/
+bin/
+
+# IDE metadata
+.idea/
+*.iml
+.settings/
+.classpath
+.project
+
+# OS files
+.DS_Store
+Thumbs.db
