@@ -24,11 +24,12 @@ import payroll.service.PayrollService.DepartmentResult;
 import payroll.service.PayslipGenerator;
 import payroll.util.PayrollConfig;
 import payroll.util.Validator;
+import payroll.web.PayrollWebServer;
 
 /**
- * Console-based, menu-driven entry point for the Employee Payroll System.
- * Coordinates user input via {@link Scanner}, input validation, custom exception
- * handling, and payroll service operations.
+ * Application entry point for the Employee Payroll System.
+ * Launches the embedded {@link PayrollWebServer} for the browser-based UI
+ * while preserving the interactive console {@link #run()} flow if invoked directly.
  */
 public class PayrollApp {
 
@@ -43,15 +44,28 @@ public class PayrollApp {
     }
 
     public static void main(String[] args) {
-        Scanner scanner = new Scanner(System.in);
-        PayrollService service = new PayrollService();
-        PayrollApp app = new PayrollApp(service, scanner);
+        int port = 8080;
+        if (args.length > 0) {
+            try {
+                port = Integer.parseInt(args[0]);
+            } catch (NumberFormatException ignored) {
+                System.out.println("[Warning] Invalid port argument '" + args[0] + "', using 8080.");
+            }
+        }
 
+        PayrollWebServer webServer = new PayrollWebServer(
+                new PayrollService(),
+                Paths.get("web"),
+                port);
         try {
-            app.run();
-        } finally {
-            scanner.close();
-            System.out.println("Scanner resources released. Goodbye!");
+            webServer.start();
+            Runtime.getRuntime().addShutdownHook(new Thread(webServer::stop));
+            Thread.currentThread().join();
+        } catch (IOException ex) {
+            System.err.println("[Error] Failed to start web server: " + ex.getMessage());
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+            webServer.stop();
         }
     }
 
