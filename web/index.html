@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Employee Payroll System</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">M</div>
+        <div>
+          <h1 id="companyName">Employee Payroll System</h1>
+          <p id="systemSubtitle" class="subtitle">1BCS302 Micro Project</p>
+        </div>
+      </div>
+
+      <nav class="segmented-nav" aria-label="Primary sections">
+        <button class="seg-btn active" data-view="directory">Directory</button>
+        <button class="seg-btn" data-view="department-payroll">Department Payroll</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button id="btnLoadDemo" class="btn btn-soft" type="button">Load Demo Data</button>
+        <button id="btnAddEmployee" class="btn btn-primary" type="button">+ Add Employee</button>
+      </div>
+    </header>
+
+    <!-- Summary Strip -->
+    <section class="summary-strip" aria-label="Payroll overview">
+      <div class="stat-card">
+        <span class="stat-label">Employees</span>
+        <strong id="statTotalEmployees" class="stat-value">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Monthly Gross</span>
+        <strong id="statTotalGross" class="stat-value">INR 0.00</strong>
+      </div>
+      <div class="stat-card stat-accent">
+        <span class="stat-label">Monthly Net Payroll</span>
+        <strong id="statTotalNet" class="stat-value">INR 0.00</strong>
+      </div>
+    </section>
+
+    <!-- Directory View -->
+    <main id="view-directory" class="view active">
+      <div class="toolbar">
+        <div class="search-box">
+          <input id="searchInput" type="search" placeholder="Search by ID, name, or designation..." autocomplete="off">
+        </div>
+        <div id="deptFilters" class="filter-pills" role="group" aria-label="Filter by department">
+          <button class="pill active" data-dept="ALL" type="button">All</button>
+        </div>
+      </div>
+
+      <div class="surface">
+        <div id="emptyState" class="empty-state">
+          <p id="emptyTitle" class="empty-title">No employee records yet</p>
+          <p id="emptyDesc" class="empty-desc">Add an employee manually or load the 6 sample records across all categories.</p>
+          <div id="emptyActionsDefault" class="empty-actions">
+            <button id="btnEmptyDemo" class="btn btn-soft" type="button">Load 6 Demo Employees</button>
+            <button id="btnEmptyAdd" class="btn btn-primary" type="button">+ Add Employee</button>
+          </div>
+          <div id="emptyActionsFiltered" class="empty-actions hidden">
+            <button id="btnClearFilters" class="btn btn-soft" type="button">Clear Search &amp; Filters</button>
+          </div>
+        </div>
+
+        <div id="tableWrap" class="table-wrap hidden">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Employee</th>
+                <th>Department</th>
+                <th>Category</th>
+                <th>Joined</th>
+                <th class="num">Gross</th>
+                <th class="num">Net</th>
+                <th class="actions-col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="employeeTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <!-- Department Payroll (Multithreaded) View -->
+    <main id="view-department-payroll" class="view">
+      <div class="surface dept-runner">
+        <div class="runner-info">
+          <h2>Multithreaded Department Payroll</h2>
+          <p class="subtitle">Spawns one <code>PayrollTask</code> thread per active department and aggregates totals after <code>join()</code>.</p>
+        </div>
+        <div class="runner-controls">
+          <select id="payrollDeptSelect" class="input-select" aria-label="Target department">
+            <option value="ALL">All Active Departments</option>
+          </select>
+          <label class="checkbox-label">
+            <input id="saveFilesCheckbox" type="checkbox">
+            <span>Export to <code>payslips/</code></span>
+          </label>
+          <button id="btnRunDeptPayroll" class="btn btn-accent" type="button">Run Payroll Threads</button>
+        </div>
+      </div>
+
+      <div id="deptPayrollResults" class="dept-results"></div>
+    </main>
+  </div>
+
+  <!-- Add / Edit Employee Modal -->
+  <div id="employeeModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modalTitle">Add Employee</h3>
+        <button id="btnCloseEmployeeModal" class="icon-btn" type="button" aria-label="Close">&times;</button>
+      </div>
+      <form id="employeeForm" novalidate>
+        <div id="formError" class="alert-error hidden"></div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="empId">Employee ID</label>
+            <input id="empId" name="employeeId" type="number" min="1" required placeholder="e.g. 101">
+          </div>
+          <div class="field">
+            <label for="empName">Full Name</label>
+            <input id="empName" name="name" type="text" required placeholder="e.g. Aarav Sharma">
+          </div>
+          <div class="field">
+            <label for="empDept">Department</label>
+            <select id="empDept" name="department" required></select>
+          </div>
+          <div class="field">
+            <label for="empDesig">Designation</label>
+            <select id="empDesig" name="designation" required></select>
+          </div>
+          <div class="field">
+            <label for="empJoinDate">Joining Date</label>
+            <input id="empJoinDate" name="joiningDate" type="date" required>
+          </div>
+          <div class="field">
+            <label for="empType">Category</label>
+            <select id="empType" name="employeeType" required></select>
+          </div>
+        </div>
+
+        <!-- Category-specific fields -->
+        <div id="categoryFields" class="form-grid category-box"></div>
+
+        <div class="modal-footer">
+          <button id="btnCancelEmployeeModal" class="btn btn-ghost" type="button">Cancel</button>
+          <button id="btnSaveEmployee" class="btn btn-primary" type="submit">Save Employee</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Payslip Modal -->
+  <div id="payslipModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="payslipTitle">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h3 id="payslipTitle">Monthly Salary Payslip</h3>
+        <button id="btnClosePayslipModal" class="icon-btn" type="button" aria-label="Close">&times;</button>
+      </div>
+      <div id="payslipBody" class="payslip-sheet"></div>
+      <div class="modal-footer">
+        <button id="btnPrintPayslip" class="btn btn-ghost" type="button">Print</button>
+        <button id="btnSavePayslipFile" class="btn btn-accent" type="button">Save .txt to payslips/</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="deleteModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal-card modal-compact">
+      <div class="modal-header">
+        <h3 id="deleteModalTitle">Delete Employee</h3>
+        <button id="btnCloseDeleteModal" class="icon-btn" type="button" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body-pad">
+        <p id="deleteConfirmText" class="confirm-text"></p>
+      </div>
+      <div class="modal-footer">
+        <button id="btnCancelDeleteModal" class="btn btn-ghost" type="button">Cancel</button>
+        <button id="btnConfirmDelete" class="btn btn-danger" type="button">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
