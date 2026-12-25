@@ -1,54 +1,68 @@
-# Use-Case Diagram – Employee Payroll System
+# Use-Case Diagram – Employee Payroll System (Spring Boot Web App)
 
-## 1. Actor and System Use Cases
+## 1. Actors and System Use Cases
 
 ```mermaid
 flowchart LR
-    User(["Payroll Administrator / HR Operator"])
+    Admin(["Payroll Administrator (ROLE_ADMIN)"])
+    Viewer(["Viewer / Read-Only User (ROLE_USER)"])
 
-    subgraph EPS["Employee Payroll System (Console Application)"]
-        UC1(["UC-1: Add Employee Record"])
-        UC2(["UC-2: View All Employees"])
-        UC3(["UC-3: Search Employee by ID"])
-        UC4(["UC-4: Update Employee Details"])
-        UC5(["UC-5: Delete Employee Record"])
-        UC6(["UC-6: Generate Individual Payslip"])
-        UC7(["UC-7: Save Payslip to Text File"])
-        UC8(["UC-8: Process Department-wise Payroll (Multithreaded)"])
-        UC9(["UC-9: Load Sample Demo Data"])
-        UC10(["UC-10: Validate Input & Handle Exceptions"])
+    subgraph EPS["Employee Payroll System (Spring Boot + React)"]
+        UC0(["UC-0: Sign In / Sign Out (Spring Security)"])
+        UC1(["UC-1: Add / Edit / Delete Employee"])
+        UC2(["UC-2: Search & Filter Directory"])
+        UC3(["UC-3: Load Sample Demo Data (101-106)"])
+        UC4(["UC-4: Manage Paid, Sick & Unpaid Leave"])
+        UC5(["UC-5: Manage Employee Loans & Post EMIs"])
+        UC5R(["UC-5a: View Loans & Deduction Preview"])
+        UC6(["UC-6: View Individual Payslip"])
+        UC7(["UC-7: Save .txt Payslip to Server Disk"])
+        UC7D(["UC-7a: Download .txt Payslip"])
+        UC8(["UC-8: Run Department Payroll (Dry Run)"])
+        UC8W(["UC-8a: Run Department Payroll w/ Save or Post EMIs"])
+        UC9(["UC-9: Validate Input & Enforce RBAC"])
     end
 
-    User --> UC1
-    User --> UC2
-    User --> UC3
-    User --> UC4
-    User --> UC5
-    User --> UC6
-    User --> UC8
-    User --> UC9
+    Admin --> UC0
+    Admin --> UC1
+    Admin --> UC2
+    Admin --> UC3
+    Admin --> UC4
+    Admin --> UC5
+    Admin --> UC6
+    Admin --> UC8
+    Admin --> UC8W
 
-    UC1 -.->|"includes"| UC10
-    UC3 -.->|"includes"| UC10
-    UC4 -.->|"includes"| UC10
-    UC5 -.->|"includes"| UC10
-    UC6 -.->|"extends (optional export)"| UC7
-    UC8 -.->|"extends (optional export)"| UC7
+    Viewer --> UC0
+    Viewer --> UC2
+    Viewer --> UC5R
+    Viewer --> UC6
+    Viewer --> UC7D
+    Viewer --> UC8
+
+    UC1 -.->|"includes"| UC9
+    UC2 -.->|"includes"| UC9
+    UC4 -.->|"includes"| UC9
+    UC5 -.->|"includes"| UC9
+    UC6 -.->|"extends"| UC7
+    UC6 -.->|"extends"| UC7D
+    UC8W -.->|"extends"| UC7
+    UC8W -.->|"extends"| UC5
 ```
 
 ---
 
 ## 2. Use-Case Summary
 
-| Use Case ID | Name | Primary Flow | Exception / Alternate Flow |
-|---|---|---|---|
-| UC-1 | Add Employee Record | Enter ID, name, department, designation, joining date, category, and salary fields; store in `Repository<Employee>`. | Invalid fields trigger `InvalidEmployeeDataException` and re-prompt; duplicate ID throws `DuplicateEmployeeException`. |
-| UC-2 | View All Employees | Display sorted table of all employees with gross and net pay plus total payroll. | Displays friendly message if repository is empty. |
-| UC-3 | Search Employee by ID | Look up employee in `HashMap<Integer, Employee>` by ID and print summary row. | Missing ID throws `EmployeeNotFoundException`. |
-| UC-4 | Update Employee Details | Search employee by ID, edit selected fields (or press Enter to keep current), and update repository. | Missing ID throws `EmployeeNotFoundException`; invalid fields trigger re-entry. |
-| UC-5 | Delete Employee Record | Remove employee by ID from `Repository<Employee>`. | Missing ID throws `EmployeeNotFoundException`. |
-| UC-6 | Generate Individual Payslip | Compute breakdown polymorphically and print formatted payslip. | Missing ID throws `EmployeeNotFoundException`. |
-| UC-7 | Save Payslip to Text File | Export formatted payslip to `payslips/payslip_<id>_<name>.txt`. | Catches `IOException` and reports error cleanly. |
-| UC-8 | Process Department-wise Payroll | Group employees by department, spawn `PayrollTask` threads, `join()` all threads, print department & overall totals. | Displays message if repository or chosen department has no records. |
-| UC-9 | Load Sample Demo Data | Populate 6 representative employees across all 4 categories and 5 departments. | Skips any IDs already present in the repository. |
-| UC-10 | Validate Input & Handle Exceptions | Static checks in `Validator` plus custom exceptions keep the menu loop running safely. | Never terminates unexpectedly on invalid user input. |
+| Use Case ID | Name | Allowed Role(s) | Primary Flow | Exception / Alternate Flow |
+|---|---|---|---|---|
+| UC-0 | Sign In / Sign Out | `ADMIN`, `USER` | Authenticate via styled `GSKSJTI` `/login` page (session cookie + CSRF token); sign out via header button. | Unauthenticated API requests return `401`; bad credentials show inline error banner. |
+| UC-1 | Add / Edit / Delete Employee | `ADMIN` only | Manage Full-Time, Manager, Part-Time, and Intern records in `Repository<Employee>` via REST endpoints. | `USER` receives `403 Forbidden`; duplicate ID `409`; invalid input `400`; missing ID `404`. |
+| UC-2 | Search & Filter Directory | `ADMIN`, `USER` | Search by numeric ID or filter by organization, department, and employee category. | Invalid or missing ID displays a descriptive inline banner. |
+| UC-3 | Load Sample Demo Data | `ADMIN` only | Idempotently seeds 6 representative employees (`101`–`106`) with leave and loan fixtures. | `USER` receives `403 Forbidden`; skips IDs already present in memory. |
+| UC-4 | Manage Leave | `ADMIN` only | Edit monthly Paid/Sick allowances and Paid/Sick/Unpaid days taken (whole or half days) with live payroll preview. | `USER` receives `403 Forbidden`; total `> 31` days is rejected. |
+| UC-5 / UC-5a | Manage / View Loans & Post EMIs | `ADMIN` (edit/post), `USER` (view only) | Admins add, edit, pause/resume, delete, and post monthly EMIs for multiple reducing-balance loans; viewers inspect balances and live previews in read-only mode. | Net-pay safety cap prevents negative salaries; final payment marks loan `PAID_OFF`; `USER` mutations return `403`. |
+| UC-6 | View Individual Payslip | `ADMIN`, `USER` | Render both structured breakdown and exact 60-column text payslip including leave and itemized loan deductions. | Missing ID returns `404`. |
+| UC-7 / UC-7a | Save / Download `.txt` Payslip | Save: `ADMIN` only; Download: `ADMIN`, `USER` | Admins save payslip to `payslips/payslip_<id>_<name>.txt`; both roles can download `.txt` directly. | Path traversal is blocked; `USER` save-to-disk returns `403`. |
+| UC-8 / UC-8a | Process Department Payroll | Dry run: `ADMIN`, `USER`; Save / Post EMIs: `ADMIN` only | Launch one `PayrollTask` thread per active department, `join()` threads, and merge thread-local totals. | `USER` requesting `saveFiles=true` or `postLoans=true` receives `403 Forbidden`. |
+| UC-9 | Validate Input & Enforce RBAC | System | Static checks in `Validator`, custom checked exceptions in `GlobalExceptionHandler`, and Spring Security RBAC guards. | Returns structured JSON `{ error, code }` responses cleanly. |

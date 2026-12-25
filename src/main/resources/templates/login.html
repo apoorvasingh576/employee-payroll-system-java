@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign In — Employee Payroll System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem 1rem;
+        background: #f8fafc;
+        color: #0f172a;
+        font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      .card {
+        width: 100%;
+        max-width: 410px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 1rem;
+        box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.12);
+        overflow: hidden;
+      }
+      .card-header {
+        padding: 1.5rem 1.75rem 1.25rem;
+        border-bottom: 1px solid #e2e8f0;
+        background: #f8fafc;
+        display: flex;
+        align-items: center;
+        gap: 0.875rem;
+      }
+      .brand-badge {
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: 0.5rem;
+        background: #4f46e5;
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.125rem;
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+      .card-header h1 {
+        margin: 0;
+        font-size: 1.0625rem;
+        font-weight: 700;
+        letter-spacing: -0.015em;
+        color: #0f172a;
+      }
+      .card-header p {
+        margin: 0.125rem 0 0;
+        font-size: 0.75rem;
+        color: #64748b;
+      }
+      .card-body {
+        padding: 1.5rem 1.75rem 1.75rem;
+      }
+      .alert {
+        padding: 0.75rem 0.875rem;
+        border-radius: 0.5rem;
+        font-size: 0.8125rem;
+        line-height: 1.4;
+        margin-bottom: 1rem;
+        border: 1px solid transparent;
+      }
+      .alert-error {
+        background: #fef2f2;
+        border-color: #fecaca;
+        color: #b91c1c;
+      }
+      .alert-success {
+        background: #ecfdf5;
+        border-color: #a7f3d0;
+        color: #047857;
+      }
+      .field {
+        margin-bottom: 1rem;
+      }
+      label {
+        display: block;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: #334155;
+        margin-bottom: 0.375rem;
+      }
+      input[type="text"],
+      input[type="password"] {
+        width: 100%;
+        min-height: 44px;
+        padding: 0.625rem 0.875rem;
+        border: 1px solid #cbd5e1;
+        border-radius: 0.5rem;
+        font-size: 0.9375rem;
+        font-family: inherit;
+        color: #0f172a;
+        background: #ffffff;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+      input[type="text"]:focus,
+      input[type="password"]:focus {
+        outline: none;
+        border-color: #4f46e5;
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+      }
+      button[type="submit"] {
+        width: 100%;
+        min-height: 44px;
+        margin-top: 0.25rem;
+        border: none;
+        border-radius: 0.5rem;
+        background: #4f46e5;
+        color: #ffffff;
+        font-size: 0.9375rem;
+        font-weight: 600;
+        font-family: inherit;
+        cursor: pointer;
+        transition: background-color 0.15s ease;
+      }
+      button[type="submit"]:hover {
+        background: #4338ca;
+      }
+      button[type="submit"]:active {
+        background: #3730a3;
+      }
+      .demo-hint {
+        margin-top: 1.25rem;
+        padding: 0.75rem 0.875rem;
+        border-radius: 0.5rem;
+        background: #f1f5f9;
+        border: 1px solid #e2e8f0;
+        font-size: 0.75rem;
+        color: #475569;
+      }
+      .demo-hint strong {
+        color: #0f172a;
+      }
+      .mono {
+        font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.75rem;
+        color: #1e293b;
+        background: #e2e8f0;
+        padding: 0.1rem 0.35rem;
+        border-radius: 0.25rem;
+      }
+      .footer-note {
+        margin-top: 1rem;
+        font-size: 0.75rem;
+        color: #64748b;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <div class="card-header">
+        <div class="brand-badge" aria-hidden="true">P</div>
+        <div>
+          <h1>Employee Payroll System</h1>
+          <p>Spring Boot Admin Console</p>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <div th:if="${param.error}" class="alert alert-error" role="alert">
+          Invalid username or password. Please try again.
+        </div>
+        <div th:if="${param.logout}" class="alert alert-success" role="status">
+          You have been signed out safely.
+        </div>
+
+        <form th:action="@{/login}" method="post" autocomplete="on">
+          <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+
+          <div class="field">
+            <label for="username">Username</label>
+            <input
+              id="username"
+              name="username"
+              type="text"
+              autocomplete="username"
+              placeholder="admin"
+              required
+              autofocus
+            />
+          </div>
+
+          <div class="field">
+            <label for="password">Password</label>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              placeholder="Enter password"
+              required
+            />
+          </div>
+
+          <button type="submit">Sign In</button>
+        </form>
+
+        <div class="demo-hint">
+          <strong>Demo Accounts:</strong>
+          <div style="margin-top: 0.35rem;">
+            Admin (full access):
+            <span class="mono" th:text="${demoUsername}">admin</span> /
+            <span class="mono">admin123</span>
+          </div>
+          <div style="margin-top: 0.25rem;">
+            User (read-only):
+            <span class="mono" th:text="${demoUserUsername}">user</span> /
+            <span class="mono">user123</span>
+          </div>
+          <div style="margin-top: 0.45rem; color: #64748b;">
+            Override via <span class="mono">APP_ADMIN_*</span> or
+            <span class="mono">APP_USER_*</span> environment variables.
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <p class="footer-note">GSKSJTI &middot; 1BCS302 Payroll Platform</p>
+  </body>
+</html>

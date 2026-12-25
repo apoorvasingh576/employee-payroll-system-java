@@ -10,6 +10,17 @@ bin/
 .classpath
 .project
 
+# Node.js dependencies and build output
+node_modules/
+frontend/node_modules/
+dist/
+.env
+
+# Local workspace / IDE artifacts
+.aistudio/
+.antigravity/
+.vscode/
+
 # OS files
 .DS_Store
 Thumbs.db

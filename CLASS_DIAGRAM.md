@@ -1,4 +1,4 @@
-# UML Class Diagram & Package Design – Employee Payroll System
+# UML Class Diagram & Package Design – Employee Payroll System (Spring Boot)
 
 ## 1. Class Hierarchy & Relationships
 
@@ -6,61 +6,72 @@
 classDiagram
     class Payable {
         <<interface>>
+        +calculateSalaryBreakdown() SalaryBreakdown
+        +calculateGrossSalary() double
         +calculateNetSalary() double
     }
 
     class Employee {
         <<abstract>>
         -int employeeId
+        -String organization
         -String name
         -Department department
         -Designation designation
-        -LocalDate joiningDate
-        #Employee(int, String, Department, Designation, LocalDate)
-        +calculateBasic()* double
-        +getEmployeeType()* EmployeeType
-        +calculateHRA() double
-        +calculateDA() double
-        +calculatePF() double
-        +calculateGrossSalary() double
-        +calculateProfessionalTax() double
-        +calculateIncomeTax() double
-        +calculateTotalDeductions() double
-        +calculateNetSalary() double
-        +getSummaryLine() String
+        -String joiningDate
+        -EmployeeType employeeType
+        -LeaveDetails leave
+        -List~LoanRecord~ loans
+        +calculateBasicPay()* double
+        +calculateHra() double
+        +calculateDa() double
+        +calculateManagementAllowance() double
+        +calculatePerformanceBonus() double
+        +calculatePfDeduction() double
+        +calculateSalaryBreakdown() SalaryBreakdown
+        +withLeave(LeaveDetails)* Employee
+        +withLoans(List~LoanRecord~)* Employee
     }
 
     class FullTimeEmployee {
         -double basicSalary
-        +FullTimeEmployee(int, String, Department, Designation, LocalDate, double)
-        +calculateBasic() double
-        +calculateHRA() double
-        +calculateDA() double
-        +calculatePF() double
-        +getEmployeeType() EmployeeType
     }
 
     class Manager {
         -double managementAllowance
         -double performanceBonus
-        +Manager(int, String, Department, Designation, LocalDate, double, double, double)
-        +calculateGrossSalary() double
-        +getEmployeeType() EmployeeType
     }
 
     class PartTimeEmployee {
         -double hourlyRate
         -double hoursWorked
-        +PartTimeEmployee(int, String, Department, Designation, LocalDate, double, double)
-        +calculateBasic() double
-        +getEmployeeType() EmployeeType
     }
 
     class Intern {
         -double monthlyStipend
-        +Intern(int, String, Department, Designation, LocalDate, double)
-        +calculateBasic() double
-        +getEmployeeType() EmployeeType
+    }
+
+    class LeaveDetails {
+        <<record>>
+        +paidLeaveAllowance double
+        +sickLeaveAllowance double
+        +paidLeaveTaken double
+        +sickLeaveTaken double
+        +unpaidLeaveTaken double
+    }
+
+    class LoanRecord {
+        <<record>>
+        +id String
+        +label String
+        +principal double
+        +annualInterestRate double
+        +monthlyEmi double
+        +remainingBalance double
+        +startDate String
+        +status LoanStatus
+        +paymentsCount int
+        +lastPaymentDate String
     }
 
     class Department {
@@ -93,8 +104,15 @@ classDiagram
         INTERN
     }
 
+    class LoanStatus {
+        <<enumeration>>
+        ACTIVE
+        PAUSED
+        PAID_OFF
+    }
+
     class Repository~T extends Employee~ {
-        -Map~Integer, T~ storage
+        -ConcurrentHashMap~Integer, T~ storage
         +add(T) void
         +find(int) T
         +update(T) void
@@ -103,69 +121,118 @@ classDiagram
         +findByDepartment(Department) List~T~
         +exists(int) boolean
         +size() int
+        +clear() void
     }
 
     class PayrollService {
         -Repository~Employee~ repository
-        -PayslipGenerator payslipGenerator
-        +addEmployee(Employee) void
-        +getAllEmployees() List~Employee~
-        +searchEmployeeById(int) Employee
-        +updateEmployee(Employee) void
+        -Object mutationLock
+        -Path payslipsDir
+        +addEmployee(Employee) EmployeeWithSalary
+        +getAllEmployees() List~EmployeeWithSalary~
+        +searchEmployeeById(int) EmployeeWithSalary
+        +updateEmployee(Employee) EmployeeWithSalary
+        +updateEmployeeLeave(int, LeaveDetails) EmployeeWithSalary
+        +addEmployeeLoan(int, LoanCreateInput) AddLoanOutcome
+        +updateEmployeeLoan(int, LoanRecord) EmployeeWithSalary
+        +postEmployeeLoanPayment(int, String) PostLoanOutcome
+        +postAllEmployeeLoanPayments(int) PostAllLoansOutcome
+        +deleteEmployeeLoan(int, String) EmployeeWithSalary
         +deleteEmployee(int) Employee
-        +calculateTotalNetPayroll() double
-        +generateIndividualPayslip(int) String
-        +saveIndividualPayslip(int, Path) Path
-        +processDepartmentPayroll(Department, boolean, Path) DepartmentPayrollSummary
+        +generateIndividualPayslip(int) PayslipResult
+        +processDepartmentPayroll(Department, boolean, boolean) DepartmentPayrollSummary
+        +loadSampleEmployees() int
     }
 
     class PayslipGenerator {
-        +formatPayslip(Employee) String
-        +displayPayslip(Employee) void
-        +savePayslipToFile(Employee, Path) Path
+        +getPayslipFileName(Employee)$ String
+        +formatPayslipText(Employee)$ String
+        +saveToDisk(Path, String, String)$ String
     }
 
     class PayrollTask {
         <<Thread>>
         -Department department
         -List~Employee~ employees
-        -double departmentTotalGross
-        -double departmentTotalNet
+        -Path saveDir
+        -boolean postLoans
         +run() void
-        +getDepartmentTotalGross() double
-        +getDepartmentTotalNet() double
+        +getResult() DepartmentResult
+        +getLoansPosted() int
+        +getLoanAmountPosted() double
     }
 
     class SalaryBreakdown {
-        +fromEmployee(Employee)$ SalaryBreakdown
+        <<record>>
+    }
+
+    class LoanDeductionItem {
+        <<record>>
     }
 
     class Validator {
-        +parseEmployeeId(String)$ int
-        +validateName(String)$ String
-        +validateSalaryOrStipend(double, String)$ double
-        +validateHourlyRate(double)$ double
-        +validateHoursWorked(double)$ double
-        +validateDepartment(String)$ Department
-        +validateDesignation(String)$ Designation
-        +validateEmployeeType(String)$ EmployeeType
-        +validateJoiningDate(String)$ LocalDate
+        +parseEmployeeId(Object)$ int
+        +validateEmployeePayload(Map, LeaveDetails, List)$ Employee
+        +validateLeaveDetails(Object, EmployeeType, LeaveDetails)$ LeaveDetails
+        +validateLoanCreatePayload(Map)$ LoanCreateInput
+        +validateLoanUpdatePayload(Map, LoanRecord)$ LoanRecord
     }
 
     class PayrollConfig {
-        +HRA_RATE$ double
-        +DA_RATE$ double
-        +PF_RATE$ double
-        +round(double)$ double
+        +roundCurrency(double)$ double
         +calculateProfessionalTax(double)$ double
         +calculateMonthlyIncomeTax(double)$ double
+        +estimateLoanPayoffMonths(double, double, double)$ Integer
     }
 
-    class PayrollApp {
-        -PayrollService payrollService
-        -Scanner scanner
-        +main(String[])$ void
-        +run() void
+    class EmployeeController {
+        +listAll() Map
+        +findOne(String) EmployeeWithSalary
+        +create(Map) ResponseEntity
+        +update(String, Map) EmployeeWithSalary
+        +updateLeave(String, Map) EmployeeWithSalary
+        +remove(String) Map
+        +loadSamples() Map
+    }
+
+    class LoanController {
+        +addLoan(String, Map) ResponseEntity
+        +editLoan(String, String, Map) EmployeeWithSalary
+        +postSingle(String, String) PostLoanOutcome
+        +postAll(String) PostAllLoansOutcome
+        +deleteLoan(String, String) EmployeeWithSalary
+    }
+
+    class PayrollRunController {
+        +getPayslip(String) PayslipResult
+        +savePayslip(String) Map
+        +downloadPayslip(String) ResponseEntity
+        +runDepartmentPayroll(Map, Authentication) DepartmentPayrollSummary
+    }
+
+    class AuthController {
+        +currentUser(Authentication) Map
+    }
+
+    class LoginPageController {
+        +showLoginPage(Model) String
+    }
+
+    class GlobalExceptionHandler {
+        +handleDuplicate(DuplicateEmployeeException) ResponseEntity
+        +handleNotFound(EmployeeNotFoundException) ResponseEntity
+        +handleInvalid(InvalidEmployeeDataException) ResponseEntity
+        +handleAccessDenied(AccessDeniedException) ResponseEntity
+    }
+
+    class SecurityConfig {
+        +passwordEncoder() PasswordEncoder
+        +userDetailsService(PasswordEncoder, String, String, String, String) UserDetailsService
+        +securityFilterChain(HttpSecurity) SecurityFilterChain
+    }
+
+    class CsrfCookieFilter {
+        #doFilterInternal(HttpServletRequest, HttpServletResponse, FilterChain) void
     }
 
     Payable <|.. Employee
@@ -177,16 +244,28 @@ classDiagram
     Employee --> Department
     Employee --> Designation
     Employee --> EmployeeType
+    Employee o-- LeaveDetails
+    Employee o-- LoanRecord
+    LoanRecord --> LoanStatus
 
     Repository o-- Employee
     PayrollService --> Repository
-    PayrollService --> PayslipGenerator
+    PayrollService ..> PayslipGenerator
     PayrollService ..> PayrollTask : spawns & joins
     PayrollTask --> PayslipGenerator
-    PayslipGenerator ..> SalaryBreakdown : uses
-    PayrollApp --> PayrollService
-    PayrollApp ..> Validator : validates input
+    PayrollTask --> PayrollService : posts EMIs
+    SalaryBreakdown o-- LoanDeductionItem
+    Employee ..> SalaryBreakdown : produces
     Employee ..> PayrollConfig : reads rates
+
+    EmployeeController --> PayrollService
+    LoanController --> PayrollService
+    PayrollRunController --> PayrollService
+    EmployeeController ..> Validator
+    LoanController ..> Validator
+    PayrollRunController ..> Validator
+    SecurityConfig ..> CsrfCookieFilter : registers
+    PayrollRunController ..> GlobalExceptionHandler : throws 403/400/404
 ```
 
 ---
@@ -195,15 +274,14 @@ classDiagram
 
 ```mermaid
 flowchart TD
-    main["payroll.main (PayrollApp)"] --> service["payroll.service (Payable, PayrollService, PayslipGenerator, PayrollTask, SalaryBreakdown)"]
-    main --> util["payroll.util (Validator, PayrollConfig)"]
-    main --> model["payroll.model (Employee, FullTimeEmployee, PartTimeEmployee, Manager, Intern)"]
-    main --> enums["payroll.enums (Department, Designation, EmployeeType)"]
-    main --> exceptions["payroll.exceptions (InvalidEmployeeDataException, EmployeeNotFoundException, DuplicateEmployeeException)"]
+    ui["React SPA (frontend/ -> static/)"] --> web["com.payroll.controller & config"]
+    web --> service["com.payroll.service"]
+    web --> util["com.payroll.util"]
+    web --> exceptions["com.payroll.exceptions"]
 
-    service --> repository["payroll.repository (Repository&lt;T extends Employee&gt;)"]
-    service --> model
-    service --> enums
+    service --> repository["com.payroll.repository"]
+    service --> model["com.payroll.model"]
+    service --> enums["com.payroll.enums"]
     service --> exceptions
     service --> util
 
@@ -215,6 +293,7 @@ flowchart TD
     model --> service
     model --> util
 
+    util --> model
     util --> enums
     util --> exceptions
 ```

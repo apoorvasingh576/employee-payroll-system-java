@@ -244,3 +244,23 @@ The **Employee Payroll System** successfully achieves all objectives defined in 
 2. Oracle Java SE 17 Documentation and Tutorials: https://docs.oracle.com/en/java/javase/17/
 3. Course Laboratory Manual, *Object Oriented Programming with Java (1BCS302)*, 2025 Scheme, GSKSJTI, Bengaluru.
 4. Project Synopsis & Project Diary for Java Micro Project (*Employee Payroll System*, 1BCS302).
+
+
+---
+
+## 16. Spring Boot + React Web Architecture Migration (Update)
+
+The project has been transformed into a full-stack **Spring Boot 3.5 (`com.payroll`) + React (Vite + TypeScript + Tailwind CSS)** web application while preserving all `1BCS302` OOP concepts:
+
+- **Preserved Academic Packages:** `com.payroll.enums`, `com.payroll.model`, `com.payroll.repository` (`ConcurrentHashMap`-backed `Repository<T extends Employee>`), `com.payroll.service` (`Payable`, `PayrollService`, `PayslipGenerator`, `PayrollTask extends Thread`, `SalaryBreakdown`, `LoanDeductionItem`), `com.payroll.exceptions`, and `com.payroll.util` (`PayrollConfig`, `Validator`).
+- **Web & Security Layers:**
+  - REST controllers (`EmployeeController`, `LoanController`, `PayrollRunController`, `AuthController`, `LoginPageController`) and centralized `GlobalExceptionHandler` (including `403` JSON handling for `AccessDeniedException`).
+  - Spring Security session authentication (`JSESSIONID`), `XSRF-TOKEN` CSRF protection (`CsrfCookieFilter`), and a styled Thymeleaf `/login` page branded for **GSKSJTI**.
+  - **Role-Based Access Control (RBAC):**
+    - `admin` / `admin123` (`ROLE_ADMIN`, override via `APP_ADMIN_USERNAME` / `APP_ADMIN_PASSWORD`) — full read/write access.
+    - `user` / `user123` (`ROLE_USER`, override via `APP_USER_USERNAME` / `APP_USER_PASSWORD`) — read-only viewer (directory, search/filter, loan preview, payslip view/download, dry-run department payroll summary); all mutating API routes and side-effecting flags (`saveFiles`, `postLoans`) return `403 Forbidden`, and edit controls are hidden in the UI.
+- **Extended Modules:**
+  - **Leave Management:** Monthly Paid/Sick/Unpaid tracking in whole or half days with automatic excess-allowance rollover into unpaid deductions (`grossSalary / 30` per day).
+  - **Employee Loan Deduction System:** Multiple active loans per employee with optional reducing-balance annual interest (`0%`–`60%`), deterministic oldest-first net-pay capping, final-month clamping with automatic `PAID_OFF` status, and explicit balance posting (single EMI, all EMIs, or optional checkbox during department payroll).
+- **Single-JAR Frontend Delivery:** React UI lives in `frontend/` and builds into `src/main/resources/static/` via Vite.
+- **Automated & Browser Verification:** All **11/11** JUnit 5 + Spring MockMvc tests pass (`PayrollServiceTest` — 7 tests, `PayrollApiMockMvcTest` — 4 tests including full `ROLE_USER` RBAC enforcement), alongside a 13-flow live browser QA verification pass.
