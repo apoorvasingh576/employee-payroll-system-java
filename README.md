@@ -1,156 +1,93 @@
-# Employee Payroll System (Java Micro Project – 1BCS302)
+# Employee Payroll System (Spring Boot + React)
 
-A console-based, menu-driven **Employee Payroll System** built in **Java 17** for the III Semester B.E. (CSE) course **Object Oriented Programming with Java (1BCS302)** at **Government Sri Krishnarajendra Silver Jubilee Technological Institute (GSKSJTI), Bengaluru**.
+A full-stack **Java 21 (bytecode) / Spring Boot 3.5** backend with a **React + TypeScript + Tailwind CSS** web frontend, transformed from the Java `1BCS302` Employee Payroll System (`GSKSJTI`).
 
----
+Spring Boot serves the compiled React SPA directly from `src/main/resources/static/` as a single runnable application, secured by **Spring Security** session authentication with a styled `/login` page and CSRF protection (`XSRF-TOKEN`).
 
-## 1. Objectives
+## Features
 
-1. Model payroll entities using classes, objects, parameterised constructors, and encapsulation.
-2. Apply inheritance, abstract classes (`Employee`), interfaces (`Payable`), method overriding, and runtime polymorphism across employee categories.
-3. Organise source code into clean, modular Java packages.
-4. Provide robust input validation (`Validator`) and user-defined exceptions (`DuplicateEmployeeException`, `EmployeeNotFoundException`, `InvalidEmployeeDataException`).
-5. Use enumerations (`Department`, `Designation`, `EmployeeType`) with `values()` and `valueOf()`.
-6. Demonstrate wrapper classes (`Integer.valueOf()`), autoboxing, and bounded generics (`Repository<T extends Employee>` backed by `HashMap<Integer, T>`).
-7. Demonstrate multithreading by generating department-wise payslips concurrently with `PayrollTask extends Thread` and `join()`.
+- **Spring Security Login & Role-Based Access Control (RBAC):** Styled Thymeleaf login page (`/login`), session cookie (`JSESSIONID`), `XSRF-TOKEN` CSRF protection, current-user badge, and **Sign Out** button.
+  - **Admin (`ADMIN`):** `admin` / `admin123` — full access (add, edit, delete, leaves, loans, save payslips, post EMIs).
+  - **User (`USER`):** `user` / `user123` — read-only viewer (browse/search/filter directory, view loans, view/download payslips, inspect dry-run department payroll summaries; all edits return `403 Forbidden`).
+- **Employee Management (CRUD):** Add, view, filter (organization, department, category), search by ID, update, and delete employees in a thread-safe generic `Repository<T extends Employee>` backed by `ConcurrentHashMap`.
+- **Idempotent Sample Demo Data:** Starts empty on boot; click **Load Sample Data** to seed employees `101`–`106` (including sample leave and loan records).
+- **Four Employee Categories (OOP Polymorphism):**
+  - **Full-Time Employee:** Basic salary + HRA (20%) + DA (10%), subject to PF (12%), Professional Tax, and progressive Income Tax.
+  - **Manager:** Extends Full-Time compensation with Management Allowance and Performance Bonus.
+  - **Part-Time Employee:** Hourly rate × hours worked (`1`–`744`); no HRA, DA, or PF deduction.
+  - **Intern:** Fixed monthly stipend; no HRA, DA, or PF deduction.
+- **Leave Management:** Track Paid, Sick, and Unpaid leave allowances and usage (whole or half days), automatically rolling excess Paid/Sick days into unpaid leave deductions (`gross / 30` per day).
+- **Multi-Loan EMI Deduction System:** Manage multiple loans per employee with optional reducing-balance annual interest (`0%`–`60%`), pause/resume/edit/delete, deterministic oldest-first net-pay capping (salary never goes negative), final-month clamping with automatic *Paid Off* status, live payoff preview, and explicit **Post EMI** / **Post All Active EMIs** balance updates.
+- **Individual Payslips:** View structured breakdowns or exact 60-column console-format `.txt` payslips, save to `payslips/`, or download directly.
+- **Concurrent Department Payroll:** Spawns one `PayrollTask extends Thread` per active department (`CSE`, `ISE`, `ECE`, `MECH`, `ADMIN`), merges thread-local totals after `join()`, and supports optional file export and optional *Also post active loan EMIs*.
 
----
-
-## 2. Features
-
-- **Employee Management:** Add, View All, Search by ID, Update, and Delete employee records in memory, plus an optional demo-data loader (menu option `9`).
-- **Four Employee Categories:**
-  - `FullTimeEmployee`: Fixed monthly basic salary + HRA + DA, subject to PF, Professional Tax, and Income Tax.
-  - `PartTimeEmployee`: Hourly rate × hours worked; no HRA, DA, or PF deduction.
-  - `Manager`: Extends `FullTimeEmployee` with Management Allowance and Performance Bonus included in gross salary.
-  - `Intern`: Fixed monthly stipend; no HRA, DA, or PF deduction.
-- **Payslip Generation:** Neatly formatted console payslips and optional export to UTF-8 text files under `payslips/`.
-- **Multithreaded Department Payroll:** Spawns one `PayrollTask` thread per active department (`start()` + `join()`), aggregates department-wise totals without shared mutable state, and displays overall gross and net expenditure.
-
----
-
-## 3. Technologies Used
-
-- **Language:** Java (JDK 17+)
-- **Core APIs:** `java.util` (`HashMap`, `List`, `Scanner`), `java.time.LocalDate`, `java.nio.file`, `java.lang.Thread`
-- **Build / Test Configuration:** Maven (`pom.xml`) and JUnit 5 (`junit-jupiter` 5.10.2)
-- **IDE Compatibility:** Eclipse and IntelliJ IDEA
-
----
-
-## 4. Package Structure
+## Project Structure
 
 ```text
-Java Microproject/
-├── pom.xml
-├── README.md
-├── CLASS_DIAGRAM.md
-├── USE_CASE_DIAGRAM.md
-├── TEST_CASES.md
-├── WEEK_10_PROJECT_REPORT.md
-├── docs/
-│   └── SAMPLE_CONSOLE_OUTPUT.txt
-├── payslips/
-└── src/
-    ├── main/java/payroll/
-    │   ├── enums/
-    │   │   ├── Department.java
-    │   │   ├── Designation.java
-    │   │   └── EmployeeType.java
-    │   ├── exceptions/
-    │   │   ├── DuplicateEmployeeException.java
-    │   │   ├── EmployeeNotFoundException.java
-    │   │   └── InvalidEmployeeDataException.java
-    │   ├── main/
-    │   │   └── PayrollApp.java
-    │   ├── model/
-    │   │   ├── Employee.java
-    │   │   ├── FullTimeEmployee.java
-    │   │   ├── Intern.java
-    │   │   ├── Manager.java
-    │   │   └── PartTimeEmployee.java
-    │   ├── repository/
-    │   │   └── Repository.java
-    │   ├── service/
-    │   │   ├── Payable.java
-    │   │   ├── PayrollService.java
-    │   │   ├── PayrollTask.java
-    │   │   ├── PayslipGenerator.java
-    │   │   └── SalaryBreakdown.java
-    │   └── util/
-    │       ├── PayrollConfig.java
-    │       └── Validator.java
-    └── test/java/payroll/
-        ├── EmployeeHierarchyTest.java
-        ├── PayrollServiceTest.java
-        ├── PayslipAndThreadTest.java
-        ├── RepositoryTest.java
-        └── ValidatorTest.java
+pom.xml                       Spring Boot 3.5.16 + Maven (Java 21 target, runs on JDK 21/25)
+mvnw / mvnw.cmd               Apache Maven Wrapper (no global Maven install required)
+src/main/java/com/payroll/
+  PayrollApplication.java     Spring Boot entry point
+  config/                     SecurityConfig, CsrfCookieFilter
+  controller/                 EmployeeController, LoanController, PayrollRunController,
+                              AuthController, LoginPageController, GlobalExceptionHandler
+  enums/                      Department, Designation, EmployeeType, LoanStatus
+  exceptions/                 DuplicateEmployeeException, EmployeeNotFoundException,
+                              InvalidEmployeeDataException
+  model/                      Employee, FullTimeEmployee, Manager, PartTimeEmployee, Intern,
+                              LeaveDetails, LoanRecord
+  repository/                 Repository<T extends Employee> (ConcurrentHashMap)
+  service/                    Payable, SalaryBreakdown, LoanDeductionItem,
+                              PayslipGenerator, PayrollTask, PayrollService
+  util/                       PayrollConfig, Validator
+src/main/resources/
+  application.properties      Server port, demo credentials, payslips dir
+  templates/login.html        Styled Spring Security login page (Thymeleaf)
+  static/                     Built React production bundle (generated by Vite)
+src/test/java/com/payroll/    JUnit 5 service tests + Spring Boot MockMvc API/security tests
+frontend/                     React + TypeScript + Vite + Tailwind CSS source
+payslips/                     Exported 60-column .txt payslips
 ```
 
----
+## Running the App
 
-## 5. Instructions to Compile and Run
+### 1. Run Spring Boot (serves the built website on port `8080`)
 
-### Option A: Terminal (JDK 17+ only, no Maven required)
-
-**Windows PowerShell:**
+On Windows PowerShell:
 ```powershell
-New-Item -ItemType Directory -Force -Path out | Out-Null
-$files = Get-ChildItem -Recurse -Filter *.java src/main/java | ForEach-Object { $_.FullName }
-javac -d out $files
-java -cp out payroll.main.PayrollApp
+.\mvnw.cmd spring-boot:run
 ```
 
-**Linux / macOS:**
+On macOS / Linux:
 ```bash
-mkdir -p out
-javac -d out $(find src/main/java -name "*.java")
-java -cp out payroll.main.PayrollApp
+./mvnw spring-boot:run
 ```
 
-### Option B: Maven (compile, test, run)
-```bash
-mvn test
-mvn exec:java -Dexec.mainClass="payroll.main.PayrollApp"
+Open `http://localhost:8080`, sign in with **`admin` / `admin123`**, and you're in.
+
+### 2. Run Tests
+
+```powershell
+.\mvnw.cmd test
 ```
 
-### Option C: IntelliJ IDEA / Eclipse
-- **IntelliJ IDEA:** Open the project folder (`pom.xml` is auto-detected, or mark `src/main/java` as Sources Root and `src/test/java` as Test Sources Root) and run `payroll.main.PayrollApp`.
-- **Eclipse:** `File -> Import -> Maven -> Existing Maven Projects` (or create a Java Project with `src/main/java` on the Build Path) and run `PayrollApp.java` as a Java Application.
+### 3. Rebuild the React Frontend (after editing `frontend/`)
 
----
+```powershell
+npm.cmd --prefix frontend install
+npm.cmd --prefix frontend run lint
+npm.cmd --prefix frontend run build
+```
 
-## 6. Salary Calculation Assumptions (Simplified Academic Rules)
+This compiles directly into `src/main/resources/static/` so Spring Boot serves the updated bundle.
 
-All rates and thresholds are centralised in `payroll.util.PayrollConfig` and are **simplified demonstration values** (not actual statutory tax rules):
+## Configuration
 
-| Component | Rule Configured in `PayrollConfig` |
-|---|---|
-| **Basic Pay** | Full-Time / Manager: fixed monthly basic; Part-Time: `hourlyRate * hoursWorked`; Intern: fixed monthly stipend |
-| **HRA** | `20%` of Basic Pay (Full-Time and Manager only; `0` for Part-Time and Intern) |
-| **DA** | `10%` of Basic Pay (Full-Time and Manager only; `0` for Part-Time and Intern) |
-| **Manager Additions** | `managementAllowance + performanceBonus` added to Gross Salary |
-| **Gross Salary** | `Basic + HRA + DA (+ Management Allowance + Performance Bonus for Manager)` |
-| **Provident Fund (PF)** | `12%` of Basic Pay (Full-Time and Manager only; `0` for Part-Time and Intern) |
-| **Professional Tax** | Flat `INR 200.00` if monthly Gross Salary `> INR 15,000.00`, else `INR 0.00` |
-| **Income Tax (Monthly)** | Progressive annual slabs on `Gross * 12`, divided by `12`: `0%` up to `3,00,000`; `5%` on `3,00,001–6,00,000`; `10%` on `6,00,001–10,00,000`; `15%` above `10,00,000` |
-| **Net Salary** | `Gross Salary - (PF + Professional Tax + Monthly Income Tax)` (rounded to 2 decimal places) |
-
----
-
-## 7. Sample Execution
-
-A full verified console session covering invalid inputs, duplicate ID detection, missing employee search, update, individual payslip export, multithreaded department payroll, and deletion is saved in [`docs/SAMPLE_CONSOLE_OUTPUT.txt`](docs/SAMPLE_CONSOLE_OUTPUT.txt).
-
-Sample generated payslips are stored in [`payslips/`](payslips/).
-
----
-
-## 8. Team Members
-
-| Sl. No. | Name | USN | Assigned Modules |
-|---|---|---|---|
-| 1 | B A Nachappa | 1SK25CS012 | `payroll.model`, `payroll.enums` |
-| 2 | Apoorva Singh | 1SK25CS009 | `payroll.service`, `payroll.repository` |
-| 3 | Rahul Gowda T N | 1SK25CS043 | `payroll.exceptions`, `payroll.util`, `payroll.main` |
+| Environment Variable | Default | Purpose |
+|---|---|---|
+| `SERVER_PORT` | `8080` | HTTP port for Spring Boot |
+| `APP_ADMIN_USERNAME` | `admin` | Admin login username (`ROLE_ADMIN`) |
+| `APP_ADMIN_PASSWORD` | `admin123` | Admin login password |
+| `APP_USER_USERNAME` | `user` | Read-only viewer username (`ROLE_USER`) |
+| `APP_USER_PASSWORD` | `user123` | Read-only viewer password |
+| `PAYSLIPS_DIR` | `payslips` | Directory for saved `.txt` payslips |
